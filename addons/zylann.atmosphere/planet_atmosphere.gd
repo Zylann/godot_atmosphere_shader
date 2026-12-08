@@ -295,7 +295,7 @@ func _process(_delta) -> void:
 	var cam_pos := Vector3()
 	var cam_near := 0.1
 	
-	var cam := get_viewport().get_camera_3d()
+	var cam := EditorInterface.get_editor_viewport_3d().get_camera_3d()
 
 	if cam != null:
 		cam_pos = cam.global_transform.origin
