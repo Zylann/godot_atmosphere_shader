@@ -9,6 +9,7 @@ For a more detailed list of past and incoming changes, see the commit history.
 
 - Enabled reverse-Z handling by default, so Godot 4.3 or later is preferred onwards.
 - `NoiseCubemap` data is no longer saved to the resource file. This was unnecessary because the texture is procedural.
+- Added basic cloud shadows (casts into Light3D shadowmap)
 
 
 0.4
