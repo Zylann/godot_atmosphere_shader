@@ -10,6 +10,15 @@ const MODE_NEAR = 0
 const MODE_FAR = 1
 const SWITCH_MARGIN_RATIO = 1.1
 
+enum SunDirectionMode {
+	## Use sun direction if it is a DirectionalLight3D, otherwise use its position.
+	AUTO,
+	## Use sun position.
+	POSITION,
+	## Use sun direction (-Z axis).
+	DIRECTION
+}
+
 const AtmosphereShader = preload("./shaders/planet_atmosphere_no_clouds.gdshader")
 const DefaultShader = AtmosphereShader
 const BlueNoiseTexture = preload("./blue_noise.png")
@@ -34,12 +43,16 @@ var _atmosphere_height := 0.1
 		set_atmosphere_height(value)
 
 
+## Path to a Node3D representing the sun.
 var _sun_path : NodePath
 @export var sun_path : NodePath:
 	get:
 		return _sun_path
 	set(value):
 		set_sun_path(value)
+
+
+@export var sun_direction_mode: SunDirectionMode = SunDirectionMode.AUTO
 
 
 var _custom_shader : Shader
@@ -49,7 +62,7 @@ var _custom_shader : Shader
 	set(value):
 		set_custom_shader(value)
 
-# In degrees per second
+## In degrees per second
 @export var clouds_rotation_speed : float = 1.0
 
 @export var force_fullscreen := false
@@ -335,9 +348,13 @@ func _process(_delta) -> void:
 	# Not very efficient but I assume there won't be many atmospheres in the game.
 	# In Godot 4 it could be replaced by caching the object ID in some way
 	if has_node(_sun_path):
-		var sun = get_node(_sun_path)
-		if sun is Node3D:
-			mat.set_shader_parameter(&"u_sun_position", sun.global_transform.origin)
+		var maybe_sun = get_node(_sun_path)
+		var sun := maybe_sun as Node3D
+		if sun != null:
+			var spos := sun.global_transform.origin
+			if sun_direction_mode == SunDirectionMode.DIRECTION or (sun is DirectionalLight3D):
+				spos = global_position + sun.global_transform.basis.z
+			mat.set_shader_parameter(&"u_sun_position", spos)
 	
 	# We need this for mapping stuff around the planet.
 	# TODO Ideally we need view_to_model, which is better to avoid conversions with large numbers.
